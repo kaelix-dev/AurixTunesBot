@@ -45,7 +45,7 @@ def stream_markup_timer(_, chat_id, played, dur):
     filled = int(round(ratio * 10))
     if played_sec > 0 and filled == 0:
         filled = 1
-    bar = "▰" * filled + "▱" * (10 - filled)
+    pos=min(9,int(ratio*9));bar="━"*pos+"➤"+"─"*(9-pos)
     p_str = f"0{played}" if len(str(played)) == 4 else str(played)
     d_str = f"0{dur}" if len(str(dur)) == 4 else str(dur)
     buttons = [
@@ -58,7 +58,7 @@ def stream_markup_timer(_, chat_id, played, dur):
         ],
         [
             InlineKeyboardButton(
-                text=f"♪ {p_str}  {bar}  {d_str}",
+                text=f"{p_str}  {bar}  {d_str}",
                 callback_data="GetTimer",
                 style=ButtonStyle.PRIMARY,
             )
