@@ -41,28 +41,13 @@ def track_markup(_, videoid, user_id, channel, fplay):
 def stream_markup_timer(_, chat_id, played, dur):
     played_sec = time_to_seconds(played)
     duration_sec = time_to_seconds(dur)
-    percentage = (played_sec / duration_sec) * 100 if duration_sec > 0 else 0
-    umm = math.floor(percentage)
-    if 0 < umm <= 10:
-        bar = "◉—————————"
-    elif 10 < umm < 20:
-        bar = "—◉————————"
-    elif 20 <= umm < 30:
-        bar = "——◉———————"
-    elif 30 <= umm < 40:
-        bar = "———◉——————"
-    elif 40 <= umm < 50:
-        bar = "————◉—————"
-    elif 50 <= umm < 60:
-        bar = "—————◉————"
-    elif 60 <= umm < 70:
-        bar = "——————◉———"
-    elif 70 <= umm < 80:
-        bar = "———————◉——"
-    elif 80 <= umm < 95:
-        bar = "————————◉—"
-    else:
-        bar = "—————————◉"
+    ratio = min(1.0, max(0.0, played_sec / duration_sec)) if duration_sec > 0 else 0.0
+    filled = int(round(ratio * 10))
+    if played_sec > 0 and filled == 0:
+        filled = 1
+    bar = "▰" * filled + "▱" * (10 - filled)
+    p_str = f"0{played}" if len(str(played)) == 4 else str(played)
+    d_str = f"0{dur}" if len(str(dur)) == 4 else str(dur)
     buttons = [
         [
             InlineKeyboardButton(text="▷", callback_data=f"ADMIN Resume|{chat_id}", style=ButtonStyle.PRIMARY),
@@ -73,9 +58,9 @@ def stream_markup_timer(_, chat_id, played, dur):
         ],
         [
             InlineKeyboardButton(
-                text=f"{played} {bar} {dur}",
+                text=f"♪ {p_str}  {bar}  {d_str}",
                 callback_data="GetTimer",
-                 style=ButtonStyle.PRIMARY,
+                style=ButtonStyle.PRIMARY,
             )
         ],
         [InlineKeyboardButton(text=_["CLOSE_BUTTON"], callback_data="close",
@@ -84,7 +69,6 @@ def stream_markup_timer(_, chat_id, played, dur):
         ],
     ]
     return buttons
-
 
 def stream_markup(_, chat_id):
     buttons = [
