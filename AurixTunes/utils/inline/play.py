@@ -45,7 +45,7 @@ def stream_markup_timer(_, chat_id, played, dur):
     filled = int(round(ratio * 10))
     if played_sec > 0 and filled == 0:
         filled = 1
-    pos=min(11,max(0,int(round(ratio*11))));bar="━"*pos+"▶"+"─"*(11-pos)
+    pos=min(11,max(0,int(round(ratio*11))));bar="━"*pos+"➤"+"─"*(11-pos)
     p_str = f"0{played}" if len(str(played)) == 4 else str(played)
     d_str = f"0{dur}" if len(str(dur)) == 4 else str(dur)
     buttons = [
