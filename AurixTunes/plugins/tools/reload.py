@@ -89,6 +89,31 @@ async def restartbot(client, message: Message, _):
 @app.on_callback_query(filters.regex("close") & ~BANNED_USERS)
 async def close_menu(_, CallbackQuery):
     try:
+        if CallbackQuery.message and CallbackQuery.message.chat.type.name != "PRIVATE":
+            chat_id = CallbackQuery.message.chat.id
+            user_id = CallbackQuery.from_user.id
+            from AurixTunes.misc import SUDOERS
+            from pyrogram.enums import ChatMemberStatus
+            allowed = user_id in SUDOERS
+            if not allowed:
+                authusers = await get_authuser_names(chat_id)
+                for au in authusers:
+                    if await alpha_to_int(au) == user_id:
+                        allowed = True
+                        break
+            if not allowed:
+                try:
+                    m = await app.get_chat_member(chat_id, user_id)
+                    if m.status in (ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER):
+                        allowed = True
+                except Exception:
+                    if user_id in adminlist.get(chat_id, []):
+                        allowed = True
+            if not allowed:
+                return await CallbackQuery.answer(
+                    "» ᴏɴʟʏ ᴀᴅᴍɪɴs ᴀɴᴅ ᴀᴜᴛʜᴏʀɪᴢᴇᴅ ᴜsᴇʀs ᴄᴀɴ ᴄʟᴏsᴇ ᴛʜɪs.",
+                    show_alert=True,
+                )
         await CallbackQuery.answer()
         await CallbackQuery.message.delete()
         await CallbackQuery.message.reply_text(
@@ -96,7 +121,6 @@ async def close_menu(_, CallbackQuery):
         )
     except:
         pass
-
 
 @app.on_callback_query(filters.regex("stop_downloading") & ~BANNED_USERS)
 @ActualAdminCB
